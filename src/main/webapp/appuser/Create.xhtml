@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <ui:composition template="/template.xhtml">
+        <ui:define name="title">
+            <h:outputText value="Create AppUser"/>
+        </ui:define>
+        <ui:define name="body">
+            <h:form>
+                <h:messages errorStyle="color:red" infoStyle="color:green" />
+                <h:panelGrid columns="2">
+                    <h:outputLabel for="username" value="Username"/>
+                    <h:inputText id="username" value="#{appUserController.current.username}" required="true"/>
+
+                    <h:outputLabel for="password" value="Password"/>
+                    <h:inputSecret id="password" value="#{appUserController.passwordInput}" required="true"/>
+
+                    <h:outputLabel for="enabled" value="Enabled"/>
+                    <h:selectBooleanCheckbox id="enabled" value="#{appUserController.current.enabled}"/>
+
+                    <h:outputLabel for="groups" value="Groups"/>
+                    <h:selectManyCheckbox id="groups" value="#{appUserController.selectedGroups}">
+                        <f:selectItems value="#{appUserController.availableGroups}"/>
+                    </h:selectManyCheckbox>
+                </h:panelGrid>
+                <br />
+                <h:commandLink value="Save" action="#{appUserController.create}" />
+                <br /><br />
+                <h:link outcome="/appuser/List" value="Back to User List"/>
+            </h:form>
+        </ui:define>
+    </ui:composition>
+</html>

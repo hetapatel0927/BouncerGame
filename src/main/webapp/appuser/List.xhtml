@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <ui:composition template="/template.xhtml">
+        <ui:define name="title">
+            <h:outputText value="AppUser Administration"/>
+        </ui:define>
+        <ui:define name="body">
+            <h:form>
+                <h:messages errorStyle="color:red" infoStyle="color:green" />
+                <h:dataTable value="#{appUserController.items}" var="u" border="1">
+                    <h:column>
+                        <f:facet name="header">Username</f:facet>
+                        #{u.username}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Enabled</f:facet>
+                        #{u.enabled}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Groups</f:facet>
+                        #{u.groupNames}
+                    </h:column>
+                    <h:column>
+                        <h:commandLink value="View" action="#{appUserController.prepareView(u)}" />
+                        <h:outputText value=" " />
+                        <h:commandLink value="Edit" action="#{appUserController.prepareEdit(u)}" />
+                        <h:outputText value=" " />
+                        <h:commandLink value="Delete" action="#{appUserController.destroy(u)}" onclick="return confirm('Delete user?');" />
+                    </h:column>
+                </h:dataTable>
+                <br />
+                <h:commandLink value="Create New User" action="#{appUserController.prepareCreate}" />
+                <br /><br />
+                <h:link outcome="/index" value="Back to Index"/>
+            </h:form>
+        </ui:define>
+    </ui:composition>
+</html>

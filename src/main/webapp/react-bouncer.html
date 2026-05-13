@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React Bouncer Page</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      font-family: "Trebuchet MS", sans-serif;
+      margin: 0;
+      color: #112;
+      background: radial-gradient(circle at 20% 10%, #f2f8ff 0%, #ddeefe 45%, #cfe4fc 100%);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      margin-bottom: 16px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input, button {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #9bb7da;
+      font-size: 14px;
+    }
+    button {
+      background: #1b76d9;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #4a5c78;
+    }
+    canvas {
+      width: 100%;
+      border: 1px solid #9bb7da;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f8fbff 0%, #edf5ff 100%);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #e4ecf7;
+      padding: 8px;
+      text-align: left;
+    }
+    .hint {
+      color: #3c4f6b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useRef, useState } = React;
+
+    function App() {
+      const [username, setUsername] = useState("apiuser");
+      const [password, setPassword] = useState("Api@123");
+      const [items, setItems] = useState([]);
+      const [status, setStatus] = useState("Not loaded");
+      const canvasRef = useRef(null);
+
+      const apiUrl = useMemo(() => {
+        const context = window.location.pathname.split("/")[1];
+        return `/${context}/resources/cst8218.pate1487.bouncergame.bouncer`;
+      }, []);
+
+      const authHeader = useMemo(() => {
+        const token = btoa(`${username}:${password}`);
+        return { Authorization: `Basic ${token}` };
+      }, [username, password]);
+
+      const load = async () => {
+        try {
+          setStatus("Loading...");
+          const res = await fetch(apiUrl, { headers: authHeader });
+          if (!res.ok) {
+            setStatus(`Load failed: ${res.status}`);
+            return;
+          }
+          const data = await res.json();
+          setItems(Array.isArray(data) ? data : []);
+          setStatus(`Loaded ${Array.isArray(data) ? data.length : 0} bouncers`);
+        } catch (e) {
+          setStatus(`Load error: ${e.message}`);
+        }
+      };
+
+      // Auto-load on mount and refresh every 1 second
+      useEffect(() => {
+        load();
+        const interval = setInterval(() => { load(); }, 1000);
+        return () => clearInterval(interval);
+      }, [apiUrl, authHeader]);
+
+      const nudgeUp = async (bouncer) => {
+        const newY = Math.max(0, (bouncer.y ?? 0) - 20);
+        try {
+          const res = await fetch(`${apiUrl}/${bouncer.id}`, {
+            method: "PATCH",
+            headers: {
+              ...authHeader,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ y: newY })
+          });
+          if (!res.ok) {
+            setStatus(`Patch failed: ${res.status}`);
+            return;
+          }
+          await load();
+        } catch (e) {
+          setStatus(`Patch error: ${e.message}`);
+        }
+      };
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) {
+          return;
+        }
+        const ctx = canvas.getContext("2d");
+        let frame;
+
+        const render = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#dcecff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          items.forEach((b, idx) => {
+            const x = Math.max(0, Math.min(canvas.width - 10, Number(b.x ?? 0)));
+            const y = Math.max(0, Math.min(canvas.height - 10, Number(b.y ?? 0)));
+            const size = Math.max(8, Math.min(70, Number(b.size ?? 20)));
+            const pulse = 1 + 0.03 * Math.sin((Date.now() / 180) + idx);
+            const radius = (size / 2) * pulse;
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = "#1f6fca";
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          });
+
+          frame = requestAnimationFrame(render);
+        };
+
+        render();
+        return () => cancelAnimationFrame(frame);
+      }, [items]);
+
+      return (
+        <div className="wrap">
+          <div className="card">
+            <h2>React Bouncer Dashboard</h2>
+            <div className="row">
+              <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" />
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
+              <a href="faces/index.xhtml"><button className="secondary">Back to JSF Index</button></a>
+            </div>
+            <p className="hint">Use apiuser/Api@123 or admin/Admin@123 to call secured REST API.</p>
+            <p><strong>Status:</strong> {status}</p>
+          </div>
+
+          <div className="card">
+            <canvas ref={canvasRef} width="1000" height="520"></canvas>
+          </div>
+
+          <div className="card">
+            <h3>Bouncer Data</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Size</th>
+                  <th>X</th>
+                  <th>Y</th>
+                  <th>X Speed</th>
+                  <th>Y Speed</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.id}</td>
+                    <td>{b.size}</td>
+                    <td>{b.x}</td>
+                    <td>{b.y}</td>
+                    <td>{b.xSpeed}</td>
+                    <td>{b.ySpeed}</td>
+                    <td><button onClick={() => nudgeUp(b)}>Nudge Up (PATCH)</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

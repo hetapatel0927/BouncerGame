@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+  <!-- Define Persistence Unit -->
+  <persistence-unit name="my_persistence_unit" transaction-type="JTA">
+    <jta-data-source>java:app/MariaDB</jta-data-source>
+    <properties>
+      <!-- Drop and recreate the database schema on deployment to add missing columns like ENABLED -->
+      <!-- Generate DDL scripts as well for reference -->
+      <property name="jakarta.persistence.schema-generation.scripts.action" value="drop-and-create"/>
+      <property name="jakarta.persistence.schema-generation.scripts.create-target" value="create.sql"/>
+      <property name="jakarta.persistence.schema-generation.scripts.drop-target" value="drop.sql"/>
+      <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+    </properties>
+  </persistence-unit>
+</persistence>

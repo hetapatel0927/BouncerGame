@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Authentication Help</title>
+</head>
+<body>
+    <h2>Basic Authentication</h2>
+    <p>This final project keeps Basic Authentication enabled so the secured REST API and protected JSF pages use the same identity store.</p>
+    <p>Open one of the protected links below and the browser will prompt for username and password.</p>
+
+    <h3>Demo Accounts</h3>
+    <ul>
+        <li>admin / Admin@123 : API, JSF CRUD, and AppUser admin</li>
+        <li>apiuser / Api@123 : REST API only</li>
+        <li>jsfuser / Jsf@123 : JSF bouncer CRUD only</li>
+        <li>guest / Guest@123 : public index page only</li>
+    </ul>
+
+    <h3>Protected Links</h3>
+    <ul>
+        <li><a href="faces/bouncer/List.xhtml">Bouncer JSF CRUD</a></li>
+        <li><a href="faces/appuser/List.xhtml">AppUser Administration</a></li>
+        <li><a href="resources/cst8218.pate1487.bouncergame.bouncer">REST API Root</a></li>
+    </ul>
+
+    <p>If you cancel the browser prompt or enter invalid credentials, the server will reject the request.</p>
+    <p><a href="faces/index.xhtml">Back to home</a></p>
+</body>
+</html>

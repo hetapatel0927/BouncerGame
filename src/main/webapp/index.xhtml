@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <title>#{bundle.IndexTitle}</title>
+        <h:outputStylesheet name="css/jsfcrud.css"/>
+    </h:head>
+    <h:body>
+        <f:view locale="#{languageController.locale}">
+            <h2>#{bundle.IndexTitle}</h2>
+            <h:form>
+                <h:outputText value="#{bundle.IndexLanguageLabel} " />
+                <h:commandButton value="#{bundle.IndexEnglish}" action="#{languageController.setEnglish}" />
+                <h:outputText value=" " />
+                <h:commandButton value="#{bundle.IndexFrench}" action="#{languageController.setFrench}" />
+            </h:form>
+            <br />
+            <h:outputLink value="login.xhtml">#{bundle.IndexAuthHelp}</h:outputLink>
+            <br />
+            <h:link outcome="/bouncer/List" value="#{bundle.IndexShowAllBouncers}"/>
+            <br />
+            <h:link outcome="/appuser/List" value="#{bundle.IndexAppUserAdmin}"/>
+            <br />
+            <h:outputLink value="#{request.contextPath}/react-bouncer.html">#{bundle.IndexReactPage}</h:outputLink>
+            <br /><br />
+            <h:outputText value="#{bundle.IndexDemoUsers}" />
+            <br />
+            <h:outputText value="#{bundle.IndexGuestNote}" />
+        </f:view>
+    </h:body>
+
+</html>
